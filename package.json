@@ -2,9 +2,10 @@
   "name": "backend_2.0",
   "version": "1.0.0",
   "description": "",
+  "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "nodemon src/index.js"
   },
   "repository": {
     "type": "git",
@@ -16,5 +17,8 @@
   "bugs": {
     "url": "https://github.com/chadrakant18/backend/issues"
   },
-  "homepage": "https://github.com/chadrakant18/backend#readme"
+  "homepage": "https://github.com/chadrakant18/backend#readme",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
 }
