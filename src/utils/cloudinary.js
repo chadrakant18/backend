@@ -24,7 +24,7 @@ import fs from "fs";
             return null;
         }
     }
-    export {cloudinary}
+    export {uploadOnCloudinary}
     // Upload an image
 //      const uploadResult = await cloudinary.uploader
 //        .upload(

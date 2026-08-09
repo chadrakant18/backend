@@ -57,7 +57,7 @@ const userSchema=new mongoose.Schema(
 //"save" before saving data encrypt it
 userSchema.pre("save",function (next){ //here for callback we cant use fucntion as just () because we want object reference so without function keyword it is not possible so we cant manipuate the data.
     if(!this.isModified("password"))return next();
-    this.password=bcrypt.hash(this.password,10);
+    this.password=await bcrypt.hash(this.password,10);
     next()
 
 });

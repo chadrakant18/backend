@@ -6,6 +6,7 @@ class ApiResponse{
         this.success=statusCode<400
     }
 }
+export { ApiResponse }
 // This creates a blueprint for all successful API responses.
 // Instead of writing
 // res.status(200).json({
