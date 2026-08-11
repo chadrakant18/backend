@@ -2,13 +2,13 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/user.models.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
-import { use } from "react";
 import { ApiResponse } from "../utils/ApiResponse.js";
-const registerUser=asyncHandler(async(req,res)=>{
+
+const registerUser = asyncHandler(async (req, res) => {
     //steps to register user
     //get user details from frontend
     //validation-not empty
-    //check if user already exists:username,email
+    //check if user already exists\:username,email
     //check for images,check for avatar
     //upload them to cloudinary,avatar
     //create user object-create entry in db
@@ -16,55 +16,96 @@ const registerUser=asyncHandler(async(req,res)=>{
     //check for user creation
     //return res
 
-    const {fullName,username,password,email}=req.body;
-    console.log("email",email);
+    const { fullName, username, password, email } = req.body;
 
-    if(
+    console.log("email", email);
+
+    if (
         //hover on some to get to know what is some
-        [fullName,email,username,password].some((field)=>
-        field?.trim()==="")
-    ){
-        throw new ApiError(400,"All fields are required")
+        [fullName, email, username, password].some((field) =>
+            field?.trim() === ""
+        )
+    ) {
+        throw new ApiError(400, "All fields are required");
     }
-    const existedUser=User.findOne({
-        $or:[{username},{email}]
-    })
-    if(existedUser){
-        throw new ApiError(4009,"User with email or usernam already exists")
+
+    const existedUser = await User.findOne({
+        $or: [{ username }, { email }]
+    });
+
+    if (existedUser) {
+        throw new ApiError(4009, "User with email or usernam already exists");
     }
+
+
     //multer gives us access of files
-    const avaterLocalPath=req.files?.avatar[0]?.path;
-    const coverImageLocalPath= req.files?.coverImage[0]?.path;
+    const avatarLocalPath = req.files?.avatar?.[0]?.path;
+    // const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
 
-    if(!avaterLocalPath){
-        throw new ApiError(400,"Avatar file is required");
-    }
-    const avatar=await uploadOnCloudinary(avaterLocalPath)
-    const coverImage=await uploadOnCloudinary(coverImageLocalPath)
+    let coverImageLocalPath;
 
-    if(!avatar){
-        throw new ApiError(400,"Avatar file is required");
+    if (
+        req.files &&
+        Array.isArray(req.files.coverImage) &&
+        req.files.coverImage.length > 0
+    ) {
+        coverImageLocalPath = req.files.coverImage[0].path;
     }
-    const user=User.create({
-        fullname,
-        avatar:avatar.url,
-        coverImage:coverImage?.url||"",
+
+
+    // if (!avatarLocalPath) {
+    //     throw new ApiError(400, "Avatar file is required");
+    // }
+
+    let avatar;
+    let coverImage;
+
+    //handle avatar only if user sends avatar
+    if (avatarLocalPath) {
+        avatar = await uploadOnCloudinary(avatarLocalPath);
+    }
+
+    if (coverImageLocalPath) {
+        coverImage = await uploadOnCloudinary(coverImageLocalPath);
+    }
+
+    // if (!avatar) {
+    //     throw new ApiError(400, "Avatar file is required");
+    // }
+
+    const user = await User.create({
+        fullname: fullName,
+
+        //if avatar is uploaded use Cloudinary URL
+        //otherwise use default value because avatar is required in User model
+        avatar: avatar?.url || "default-avatar",
+
+        coverImage: coverImage?.url || "",
         email,
         password,
-        username:username.toLowerCase()
-    })
-    const createdId=await User.findById(user._id).select(
+        username: username.toLowerCase()
+    });
+
+    const createdId = await User.findById(user._id).select(
 
         //- means dont select we use space to add another data
         "-password -refreshToken"
-    )
-    if(!createdId){
-        throw new ApiError(500,"Something went wrong while registering the user");
+    );
+
+    if (!createdId) {
+        throw new ApiError(
+            500,
+            "Something went wrong while registering the user"
+        );
     }
+
     return res.status(201).json(
-        new ApiResponse(200,createdId,"User registerd successfully")
-    )
+        new ApiResponse(
+            200,
+            createdId,
+            "User registerd successfully"
+        )
+    );
+});
 
-})
-
-export {registerUser};
+export { registerUser };
