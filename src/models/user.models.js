@@ -106,7 +106,7 @@ userSchema.methods.gernerateRefreshToken= function () {//async is not required b
         //payload
         {
             _id:this._id //in referesh token information will be less because the refresh will happen many time
-        },
+        },//Used to get a new access token when the access token expires.
         process.env.REFRESH_TOKEN_SECRET,
         {
             expiresIn:process.env.REFRESH_TOKEN_EXPIRY,
