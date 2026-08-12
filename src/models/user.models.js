@@ -83,7 +83,7 @@ you can simply write:
 
 const accessToken = await user.generateAccessToken();
 */
-userSchema.methods.gernerateAccessToken= function () {//async is not required because it is faster
+userSchema.methods.generateAccessToken= function () {//async is not required because it is faster
     return jwt.sign(//to generate token
 
         //payload
@@ -100,7 +100,7 @@ userSchema.methods.gernerateAccessToken= function () {//async is not required be
     )
 }
 
-userSchema.methods.gernerateRefreshToken= function () {//async is not required because it is faster
+userSchema.methods.generateRefreshToken= function () {//async is not required because it is faster
     return jwt.sign(//to generate token
 
         //payload
